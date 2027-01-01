@@ -64,7 +64,7 @@ import { sessionApi } from './api/session-bridge'
 import { updaterApi } from './api/updater-bridge'
 import { docPreviewApi } from './api/doc-preview-bridge'
 import { notebookApi } from './api/notebook-bridge'
-import { fsApi } from './api/fs-bridge'
+import { fsApi, openCodeAgentsApi } from './api/fs-bridge'
 import { gitApi } from './api/git-bridge'
 import { uiApi } from './api/ui-bridge'
 import { statsApi } from './api/stats-bridge'
@@ -170,6 +170,7 @@ const api = {
   docPreview: docPreviewApi,
   notebook: notebookApi,
   fs: fsApi,
+  openCodeAgents: openCodeAgentsApi,
   git: gitApi,
   ui: uiApi,
   stats: statsApi,

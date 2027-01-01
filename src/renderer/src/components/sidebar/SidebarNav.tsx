@@ -59,6 +59,8 @@ const SidebarNav = React.memo(function SidebarNav() {
   const openModal = useAppStore((s) => s.openModal)
   const updateSettings = useAppStore((s) => s.updateSettings)
   const activeView = useAppStore((s) => s.activeView)
+  const sidebarBody = useAppStore((s) => s.sidebarBody ?? 'workspaces')
+  const setSidebarBody = useAppStore((s) => s.setSidebarBody)
   const showAgentDashboardButton = useAppStore((s) => shouldShowAgentDashboardButton(s.settings))
   const showAutomationsButton = useAppStore((s) => shouldShowAutomationsButton(s.settings))
   const showMobileButton = useAppStore((s) => shouldShowMobileButton(s.settings))
@@ -115,6 +117,36 @@ const SidebarNav = React.memo(function SidebarNav() {
             />
           ))}
         </span>
+      </button>
+      <button
+        type="button"
+        onClick={() => setSidebarBody(sidebarBody === 'bots' ? 'workspaces' : 'bots')}
+        aria-pressed={sidebarBody === 'bots'}
+        className={cn(
+          'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
+          sidebarBody === 'bots'
+            ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
+            : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
+        )}
+      >
+        <svg
+          className={cn(
+            'size-4 shrink-0',
+            sidebarBody !== 'bots' && 'text-worktree-sidebar-foreground/30'
+          )}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={sidebarBody === 'bots' ? 2.25 : 1.75}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <rect x="4" y="8" width="16" height="12" rx="2" />
+          <path d="M12 8V4" />
+          <circle cx="9" cy="14" r="1" />
+          <circle cx="15" cy="14" r="1" />
+        </svg>
+        <span className="flex-1">{translate('sidebar.nav.bots', 'Bots')}</span>
       </button>
       <SetupGuideSidebarEntry />
       <SidebarTaskNavButton />

@@ -32,6 +32,12 @@ import type {
 } from '../../shared/local-log-tail-types'
 import type { PreloadApi } from '../api-types'
 
+export const openCodeAgentsApi = {
+  list: (): Promise<
+    { id: string; name: string; description: string; filePath: string }[]
+  > => ipcRenderer.invoke('opencode:listAgents')
+}
+
 export const fsApi = {
   getPathForFile: (file: File): string => webUtils.getPathForFile(file),
   prepareDroppedPaths: (args: PrepareDroppedPathsRequest): Promise<PreparedDroppedPaths> =>

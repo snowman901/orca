@@ -1,5 +1,6 @@
 import type { Store } from '../../persistence/loading-store/store'
 import type { CommitMessageAgentEnvironmentResolvers } from '../../text-generation/commit-message-agent-environment'
+import { registerOpenCodeAgentsHandlers } from '../opencode-agents-ipc'
 import { registerLocalLogTailHandlers } from '../local-log-tail'
 import { createSenderScopedRequestCancellations } from '../sender-scoped-request-cancellation'
 import {
@@ -45,4 +46,5 @@ export function registerFilesystemHandlers(
   registerFilesystemGitIndexHandlers(context)
   registerFilesystemGitUrlHandlers(context)
   registerLocalLogTailHandlers(store)
+  registerOpenCodeAgentsHandlers()
 }

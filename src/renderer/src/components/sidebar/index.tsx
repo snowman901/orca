@@ -27,6 +27,7 @@ import { StartupWorktreeRefreshStatus } from './StartupWorktreeRefreshStatus'
 
 // Keep the Agents activity pipeline out of the workspace view’s initial bundle.
 const SidebarAgentsList = lazyWithRetry(() => import('./SidebarAgentsList'))
+const BotsSidebarList = lazyWithRetry(() => import('./BotsSidebarList'))
 
 const WorktreeMetaDialog = lazyWithRetry(
   () => import('./workspace-card/metadata/WorktreeMetaDialog')
@@ -202,6 +203,10 @@ function Sidebar({
                       scrollTopRef={agentsScrollTopRef}
                     />
                   </ActivityThreadCollapseContext.Provider>
+                </React.Suspense>
+              ) : sidebarBody === 'bots' ? (
+                <React.Suspense fallback={<div className="min-h-0 flex-1" />}>
+                  <BotsSidebarList />
                 </React.Suspense>
               ) : (
                 <>

@@ -145,6 +145,11 @@ export type PreloadApi = {
   aiVault: AiVaultApi
   nativeChat: NativeChatApi
   fs: FilesystemApi['fs']
+  openCodeAgents: {
+    list(): Promise<
+      { id: string; name: string; description: string; filePath: string }[]
+    >
+  }
   git: Merged<GitInspectionApi & GitOperationApi>
   ui: Merged<UiCommandEventApi & UiWindowApi>
   runtime: RuntimeApi['runtime']

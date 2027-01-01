@@ -1,0 +1,65 @@
+name: Build Orca v1.4.251 (macOS 12, Intel x64)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 150
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      ORCA_NODE_RUNTIME_CACHE_DIR: /tmp/orca-node-runtime
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup pnpm
+        run: corepack enable
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install Rust 1.101.0
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.101.0'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --cpu=current,x64
+
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages, native helpers and desktop assets
+        run: |
+          pnpm run build:packages
+          pnpm run build:native
+          pnpm run build:desktop
+
+      - name: Ensure Electron runtime
+        run: pnpm run ensure:electron-runtime
+
+      - name: Package ad-hoc dmg (x64)
+        run: >-
+          pnpm exec electron-builder
+          --config config/electron-builder.config.cjs
+          --mac dmg --x64 --publish never
+          -c.mac.identity=null
+
+      - name: Upload dmg artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: orca-macos12-x64
+          path: dist/*.dmg
+          if-no-files-found: error

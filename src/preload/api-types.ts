@@ -149,6 +149,14 @@ export type PreloadApi = {
     list(): Promise<
       { id: string; name: string; description: string; filePath: string }[]
     >
+    create(args: { id: string; description: string; prompt?: string }): Promise<{
+      id: string
+      name: string
+      description: string
+      filePath: string
+    }>
+    remove(id: string): Promise<boolean>
+    openFile(id: string): Promise<string>
   }
   git: Merged<GitInspectionApi & GitOperationApi>
   ui: Merged<UiCommandEventApi & UiWindowApi>

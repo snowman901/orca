@@ -35,7 +35,15 @@ import type { PreloadApi } from '../api-types'
 export const openCodeAgentsApi = {
   list: (): Promise<
     { id: string; name: string; description: string; filePath: string }[]
-  > => ipcRenderer.invoke('opencode:listAgents')
+  > => ipcRenderer.invoke('opencode:listAgents'),
+  create: (args: { id: string; description: string; prompt?: string }): Promise<{
+    id: string
+    name: string
+    description: string
+    filePath: string
+  }> => ipcRenderer.invoke('opencode:createAgent', args),
+  remove: (id: string): Promise<boolean> => ipcRenderer.invoke('opencode:deleteAgent', { id }),
+  openFile: (id: string): Promise<string> => ipcRenderer.invoke('opencode:openAgentFile', { id })
 }
 
 export const fsApi = {

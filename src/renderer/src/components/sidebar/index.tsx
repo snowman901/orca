@@ -182,11 +182,13 @@ function Sidebar({
           {sidebarOpen && (
             <>
               <SidebarNav />
-              <SidebarHeader
-                onWorkspaceBoardMenuOpenChange={setWorkspaceBoardMenuOpen}
-                activityOptionsTarget={setAgentOptionsTarget}
-                projectsCollapseTarget={setProjectsCollapseTarget}
-              />
+              {sidebarBody === 'bots' ? null : (
+                <SidebarHeader
+                  onWorkspaceBoardMenuOpenChange={setWorkspaceBoardMenuOpen}
+                  activityOptionsTarget={setAgentOptionsTarget}
+                  projectsCollapseTarget={setProjectsCollapseTarget}
+                />
+              )}
               <SeveredTerminalDaemonBanner />
               <StalledTerminalDaemonBanner />
               {sidebarBody === 'agents' ? (

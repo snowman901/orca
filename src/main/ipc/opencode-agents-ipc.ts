@@ -1,7 +1,7 @@
-import { ipcMain } from 'electron'
-import { readdir, readFile } from 'node:fs/promises'
+import { ipcMain, shell } from 'electron'
+import { mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve, sep } from 'node:path'
 
 export type OpenCodeAgentSummary = {
   /** Agent id — the markdown filename without extension, or explicit `name:` frontmatter. */
@@ -88,8 +88,84 @@ async function listOpenCodeAgents(): Promise<OpenCodeAgentSummary[]> {
   return agents
 }
 
+function agentsDir(): string {
+  return join(homedir(), '.config', 'opencode', 'agents')
+}
+
+function normalizeAgentId(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48)
+}
+
+function safeAgentFilePath(id: string): string | null {
+  const dir = resolve(agentsDir())
+  const filePath = resolve(dir, `${id}.md`)
+  if (!filePath.startsWith(dir + sep)) return null
+  return filePath
+}
+
+export type CreateOpenCodeAgentArgs = {
+  id: string
+  description: string
+  prompt?: string
+}
+
 export function registerOpenCodeAgentsHandlers(): void {
   ipcMain.handle('opencode:listAgents', async (): Promise<OpenCodeAgentSummary[]> => {
     return listOpenCodeAgents()
+  })
+
+  ipcMain.handle(
+    'opencode:createAgent',
+    async (_event, args: CreateOpenCodeAgentArgs): Promise<OpenCodeAgentSummary> => {
+      const id = normalizeAgentId(args?.id ?? '')
+      if (!id) {
+        throw new Error('Bot 名称不能为空，请使用英文或数字（例如 architect）')
+      }
+      const filePath = safeAgentFilePath(id)
+      if (!filePath) {
+        throw new Error('无效的 Bot 名称')
+      }
+      await mkdir(agentsDir(), { recursive: true })
+      try {
+        await readFile(filePath)
+        throw new Error(`同名 Bot「${id}」已存在`)
+      } catch (error: unknown) {
+        if ((error as NodeJS.ErrnoException)?.code !== 'ENOENT') throw error
+      }
+      const definition = (args?.description ?? '').trim()
+      if (!definition) {
+        throw new Error('请填写 Bot 描述（这段描述会作为该 Bot 的角色定义）')
+      }
+      const summary = definition.split('\n')[0].trim().slice(0, 120)
+      const prompt = (args?.prompt ?? '').trim() || definition
+      const safeSummary = summary.replace(/"/g, "'")
+      const content = `---\ndescription: "${safeSummary}"\nmode: primary\n---\n\n${prompt}\n`
+      await writeFile(filePath, content, 'utf8')
+      return { id, name: id, description: summary, filePath }
+    }
+  )
+
+  ipcMain.handle('opencode:deleteAgent', async (_event, args: { id: string }): Promise<boolean> => {
+    const id = normalizeAgentId(args?.id ?? '')
+    const filePath = id ? safeAgentFilePath(id) : null
+    if (!filePath) return false
+    try {
+      await unlink(filePath)
+      return true
+    } catch {
+      return false
+    }
+  })
+
+  ipcMain.handle('opencode:openAgentFile', async (_event, args: { id: string }): Promise<string> => {
+    const id = normalizeAgentId(args?.id ?? '')
+    const filePath = id ? safeAgentFilePath(id) : null
+    if (!filePath) return 'Invalid agent id'
+    return shell.openPath(filePath)
   })
 }
